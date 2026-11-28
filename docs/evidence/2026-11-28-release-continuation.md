@@ -24,6 +24,12 @@ passed 68 tests. The database-outage integration test now uses the production
 consumer configuration. The Kafka change is commit
 `62f30635704b7bfcd5ff06356595989f678f351b`.
 
+The first full Windows unit run passed 744 tests, skipped two and failed
+the graceful-shutdown test. Its mocked Kafka factory still accepted only
+the original positional argument. The corrected mock checks the explicit
+offset policy and the existing shutdown assertions passed on the targeted
+rerun. A full rerun was started after the correction.
+
 The default Docker build context and Git ignore rules now exclude local
 backup material. The Docker context also excludes logs, agent state, AWS
 configuration and key files. CI now also scans the checked-out commit for
@@ -43,6 +49,7 @@ checked. Bandit passed at medium severity and above.
 | Image security | The prior exact-image review has 22 distinct High findings and zero Critical findings. Open rows require remediation or scoped acceptance on the eligible deployment digests. [CVE disposition](../capacity-cve-disposition.md) |
 | Recovery | Archived hosted cold backup, restore and rollback took 2, 31 and 10 seconds respectively on the two-transaction synthetic fixture, with matching offsets, scores and state. Private recovery on final release digests is pending. |
 | Manifests | The production Compose overlay rendered nine services with fixture environment values. Local Kustomize rendered six deployments, five services, four PVCs and a drift CronJob. No Kubernetes cluster was changed. |
+| Candidate serving image | The Linux amd64 image built locally and produced manifest `sha256:f8de563064c255f0558d39f1d753f6fea9341c586ed7cbe3bca26bdf346a95ce` in the loopback registry. The saved archive SHA-256 is `a79cc923cae57e79a19955e9a23ca8f2a73cce6327255b20fc72aca77c3cf3bd`. Security inventory and guest-side verification remain open. |
 | Cloud | The Compute Engine API returned `TERMINATED` for the 8-vCPU capacity VM and the 4-vCPU rehearsal VM in `us-central1-a`. The capacity VM has automatic `STOP` after 14,400 seconds. Two 100 GB balanced disks are retained, with no reserved addresses listed. The documented disk estimate is US$20/month (about US$0.67/day). The project is billing-enabled. The owner confirmed active trial coverage and approved a cumulative US$2.10 Welcome-credit cap for the next capacity run, with existing disk retention separate. |
 
 ## Continuation
