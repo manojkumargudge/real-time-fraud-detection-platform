@@ -137,8 +137,9 @@ and logs. Obtain targeted approval for cleanup after readback identifies
 the exact containers, volumes, networks, credential and staging paths,
 cleanup timer and loopback registry state. Export the post-cleanup receipt
 for all three Compose projects and confirm stop independently.
-[Closeout](2026-11-29-portfolio-closeout.md)
-[Forensic result](2026-11-29-portfolio-forensic-result.md)
+The workspace also retains the original closeout and forensic result
+notes under `docs/evidence/2026-11-29-portfolio-*.md`.
+[Prior closeout on PR #49](https://github.com/manojkumargudge/real-time-fraud-detection-platform/pull/49#issuecomment-7246467375)
 
 ## GCP acceptance sequence
 
@@ -188,7 +189,9 @@ for all three Compose projects and confirm stop independently.
    Restore into fresh volumes and compare Kafka offsets, PostgreSQL/Redis
    digests, journal and DLQ state, and champion bytes. Induce the documented
    failure, restore known-good digests and re-run authenticated smoke.
-   Record observed RPO/RTO. Stop on any failed gate. Export redacted,
+   Require zero lost committed synthetic transactions in the quiesced
+   test and record observed RPO/RTO against the release owner's approved
+   targets. Stop on any failed gate. Export redacted,
    checksummed evidence and verify disposal of authorized temporary resources,
    credentials and access. Independently read back VM state and STOP settings.
 
@@ -199,11 +202,15 @@ match the candidate and the release gate accepts the retained evidence.
 
 ## Public HTTPS and DNS design
 
-Keep the initial acceptance private. For later public DNS, use a global
-external HTTPS Application Load Balancer with Certificate Manager DNS
+Keep the initial acceptance private. Use this design for public cutover.
+Provision a separate gateway listener on the backend's private interface.
+Use a global external HTTPS Application Load Balancer with Certificate Manager DNS
 authorization and a private Compute Engine backend. Use a static frontend
-address and controlled DNS cutover. Route the dashboard via an
-identity-restricted IAP backend service and retain the application's analyst
+address. Verify the managed certificate is active and the protected
+gateway passes acceptance before pointing the public DNS A record at
+the frontend. Publish AAAA only after validating an IPv6 frontend.
+Route the dashboard via an identity-restricted IAP backend service
+and retain the application's analyst
 authentication. Keep the scoring endpoint private by default. If external
 machine clients are required, use a separate identity-protected backend
 with service-identity authorization and retain the scoped application key
