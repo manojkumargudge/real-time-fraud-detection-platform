@@ -50,6 +50,49 @@ mitigations carrying residual risk, two nonapplicable in the audited
 scope and three unresolved. Use the new manifest's unfiltered results for
 any future decision. [Frozen dispositions](../release-image-security.md#frozen-capacity-manifest-disposition)
 
+## Candidate verification
+
+All 16 applicable hosted checks passed at
+`95e58e7266335162f38fd6a1c3fa3522237b2dd5`. Ruff passed, and strict mypy
+reported zero issues in 122 source files. Linux unit tests reported 731 passed and 11
+skipped, and PostgreSQL/Kafka/Redis integration reported 54 passed.
+The pip-audit, Bandit, and Trivy CI checks and the expiry gate passed.
+The draft-PR GHCR publication job was skipped.
+[Hosted regression and security CI](https://github.com/manojkumargudge/real-time-fraud-detection-platform/actions/runs/46225367766)
+
+The isolated Linux/amd64 inventory rebuilt all nine roles. The five
+Python images report CPython 3.11.18. The serving probe reports
+Expat 2.9.0 and a linked Debian SQLite 3.46.1. All four enabled Python
+roles retain the same 13 distinct High CVEs. The disabled retraining
+role reports 22 distinct High CVEs, and Kafka, PostgreSQL, Redis and
+Caddy report zero High findings. All nine report zero Critical.
+No fixed version is listed for the three unresolved serving findings.
+The exact manifest references, raw inventory and runtime probes are in
+the workflow artifacts. These digests are independent of the frozen
+capacity run. [Unfiltered image inventory](https://github.com/manojkumargudge/real-time-fraud-detection-platform/actions/runs/46225367882)
+
+Hosted coordinated recovery, Kafka compatibility, Feast parity and
+the short benchmark passed. Local Windows unit tests reported 754
+passed and three skipped in the existing environment. Strict mypy in
+that environment reported three missing Redis type declarations with
+its older Feast/Redis dependencies. The hosted pinned-environment
+mypy passed. Local focused capacity tests reported six passes. The
+synthetic PowerShell forensic suite passed eight cases, Bash syntax
+passed, and offline Compose confirmed that drift uses session-scoped
+bind mounts and Caddy binds only to loopback. The first candidate
+commit failed Ruff on a line-length error, fixed before the successful
+hosted run. [Initial CI](https://github.com/manojkumargudge/real-time-fraud-detection-platform/actions/runs/46224965742)
+[Recovery](https://github.com/manojkumargudge/real-time-fraud-detection-platform/actions/runs/46225367775)
+[Kafka](https://github.com/manojkumargudge/real-time-fraud-detection-platform/actions/runs/46225367768)
+[Feast](https://github.com/manojkumargudge/real-time-fraud-detection-platform/actions/runs/46225367813)
+[Short benchmark](https://github.com/manojkumargudge/real-time-fraud-detection-platform/actions/runs/46225367851)
+
+Offline re-evaluation of the checksum-verified `release-1128f` archive
+passed all three relative sustained gates. Across the four archived
+trials, Kafka commits matched log ends, the oracle reconciled 108,000
+scores with zero differences, and the reported DLQ count was zero.
+The new candidate still needs its own full sustained acceptance.
+
 ## Read-only cloud checks and outstanding teardown
 
 Compute Engine listed both instances in `us-central1-a` as `TERMINATED`.
@@ -62,7 +105,11 @@ snapshot IDs `9178267495950640475`, `6619120904895388832`,
 `5028714731597650410` and `4341973602978418240`. The insert for the second ID reported
 `OPERATION_CANCELED_BY_USER` in the current operation readback, and its
 delete completed without error. Regional storage location and regional
-resource scope are distinct. No cloud mutations were performed.
+resource scope are distinct. The project listed no reserved addresses or
+forwarding rules. The sole effective capacity NIC ingress allow was TCP
+22 from the IAP range. The Cloud Logging search returned no matching
+cleanup or teardown markers for the capacity instance. No cloud
+mutations were performed.
 
 An earlier offline inspection stopped at ext4 `needs_recovery`. The
 later retained `r20261129002319` receipt records approved journal replay
