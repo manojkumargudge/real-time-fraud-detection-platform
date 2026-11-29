@@ -58,21 +58,38 @@ The rehearsal VM retains `28800 STOP` and its November 25 start timestamp.
 Two retained disks were `READY`. Global snapshot listing returned zero
 rows. The beta regional snapshot list for `us-central1` also returned zero
 rows. Global operation history returned successful `DONE` deletions for
-snapshot IDs `9178267495950640475`, `6619120904895388832` and
-`5028714731597650410`. The insert for the second ID reported
+snapshot IDs `9178267495950640475`, `6619120904895388832`,
+`5028714731597650410` and `4341973602978418240`. The insert for the second ID reported
 `OPERATION_CANCELED_BY_USER` in the current operation readback, and its
 delete completed without error. Regional storage location and regional
 resource scope are distinct. No cloud mutations were performed.
 
-The most recent offline inspection hit ext4 `needs_recovery` and stopped
-before mounting. Cloud inventory cannot establish guest teardown. Keep the
-capacity VM stopped until an approved offline inspection establishes that
-the guest can boot without launching the original workloads. If journal
-replay is necessary, review the staged procedure and authorize replay on a
-separate disposable copy. Retain the original disk, registry and logs.
-Export a receipt for the three exact Compose project inventories, credential
-and staging paths, cleanup timer and loopback registry. Obtain targeted
-cleanup approval after readback identifies exact resources.
+An earlier offline inspection stopped at ext4 `needs_recovery`. The
+later retained `r20261129002319` receipt records approved journal replay
+on a disposable copy, followed by a read-only, non-boot reattachment and
+completed inspection. The consistency check reported free-block and
+inode count differences, so use the recorded container metadata and
+launcher observations within that inspection scope. The copied Docker
+metadata contains ten original demo containers with `Running=false`,
+`unless-stopped`, and `manually_stopped=false`. Both recovery projects
+had zero matching container records in the inspected data root. Docker,
+its socket, and containerd had boot enablement links. A normal start may
+relaunch the original demo. The driver verified disposal and recorded
+the retained VM state at 00:42:53 UTC (06:12:53 IST). Independent listings
+found no forensic instances, disks, snapshots or firewall rules.
+
+| Retained local receipt under `tmp/` | SHA-256 |
+| --- | --- |
+| `fraud-portfolio-forensic-1129-r20261129002319.log` | `9e2d50e8a4206ee29aafe6afff002c12e4fcca260fe12f3e93833c429e0c3236` |
+| `portfolio-forensic-r20261129002319-independent-disposal.log` | `c7fbf5d0b29d98af283a9ad23cf57d0cb416e979ca7fb62a0796e67e37f19e59` |
+
+Keep the capacity VM stopped. Validate a reversible boot-isolation plan
+on a disposable copy before a separately approved maintenance boot, or use
+a fresh isolated target for acceptance. Retain the original disk, registry
+and logs. Obtain targeted approval for cleanup after readback identifies
+the exact containers, volumes, networks, credential and staging paths,
+cleanup timer and loopback registry state. Export the post-cleanup receipt
+for all three Compose projects and confirm stop independently.
 [Closeout](2026-11-29-portfolio-closeout.md)
 [Forensic result](2026-11-29-portfolio-forensic-result.md)
 
@@ -151,7 +168,8 @@ gateway port and IAP SSH on its separate approved source range.
 Backend instances have no public IP. Kafka, PostgreSQL, Redis, Feast,
 MLflow, monitoring and administrative routes stay on private networks.
 Scope service identities and secret access by role. Use HTTPS to the
-backend with certificate verification where configured, test Streamlit
+backend with a backend authentication configuration, a trusted issuer
+and the expected SNI and SAN. Test Streamlit
 WebSockets and trust chains, and validate anonymous denial, wrong identity,
 wrong host, direct-origin denial, authorized scoring and dashboard access
 before production cutover. Roll back by switching the protected backend to
@@ -159,3 +177,4 @@ the known-good version, or restoring prior DNS and removing candidate
 routes. Preserve the identity controls during either rollback. Public
 address, load balancer, cert/DNS and related cloud mutations require fresh
 approval and a costed rollout. [Google Cloud IAP load balancer setup](https://docs.cloud.google.com/iap/docs/load-balancer-howto)
+[Backend authenticated TLS](https://docs.cloud.google.com/load-balancing/docs/backend-authenticated-tls-setup)

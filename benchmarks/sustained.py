@@ -79,7 +79,8 @@ async def exercise(args: argparse.Namespace) -> None:
         print(json.dumps(row, sort_keys=True), flush=True)
     args.output.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
     if any(
-        row["errors"] or row["warmup_errors"] or row["timeouts"] or row["duplicates"] for row in rows
+        row["errors"] or row["warmup_errors"] or row["timeouts"] or row["duplicates"]
+        for row in rows
     ):
         raise SystemExit("workload failed error, timeout or duplicate acceptance")
 
