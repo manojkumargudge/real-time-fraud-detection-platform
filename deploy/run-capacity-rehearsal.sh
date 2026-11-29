@@ -53,14 +53,15 @@ services:
     ports: !override
       - 127.0.0.1:18443:443
 YAML
-python - "$out/sustained-full-seed.py" <<'PY'
+install -d -m 0755 "$out/drift-data"
+python - "$out/sustained-full-seed.py" "$out/drift-data" <<'PY'
 import runpy
 import sys
 from pathlib import Path
 import pandas as pd
 from tests.test_models import synthetic_split
 
-raw = synthetic_split(Path("data/raw/ieee-cis"), n=12000)
+raw = synthetic_split(Path(sys.argv[2]) / "ieee-cis", n=12000)
 path = raw / "train_transaction.csv"
 ref = pd.read_csv(path)
 ref["TransactionDT"] = (ref["TransactionDT"] * 2.35).astype("int64")
@@ -79,9 +80,8 @@ pd.concat([identity, fixture[identity_fields]], ignore_index=True).to_csv(identi
 fixture = fixture.drop(columns=[*identity_fields[1:], "has_identity"]).assign(isFraud=0)
 pd.concat([ref, fixture], ignore_index=True).to_csv(path, index=False)
 PY
-install -d -m 0750 -o 10001 -g 10001 reports/drift
-chmod a+rx data data/raw data/raw/ieee-cis
-chmod a+r data/raw/ieee-cis/*.csv
+chmod a+rx "$out/drift-data/ieee-cis"
+chmod a+r "$out/drift-data/ieee-cis/"*.csv
 candidate=$SERVING_IMAGE
 trials=(main-1 release-1 release-2 main-2)
 if [[ -n ${FRAUD_CAPACITY_RESUME_MAIN1:-} ]]; then
@@ -126,11 +126,19 @@ fi
 for trial in "${trials[@]}"; do
   run="$out/$trial"
   mkdir "$run"
+  install -d -m 0750 -o 10001 -g 10001 "$run/drift-reports"
+  cat > "$run/drift.yml" <<YAML
+services:
+  drift:
+    volumes:
+      - "$out/drift-data:/app/data/raw:ro"
+      - "$run/drift-reports:/app/reports/drift"
+YAML
   is_baseline=false
   if [[ $trial == main-* ]]; then is_baseline=true; fi
   export SERVING_IMAGE="$candidate"
   audit=audit
-  stack=(docker compose -p "fraud-capacity-$session-$trial" --profile registry --profile monitoring --env-file /dev/null -f docker-compose.yml -f docker-compose.production.yml -f deploy/release-images.example.yml -f "$out/loopback.yml")
+  stack=(docker compose -p "fraud-capacity-$session-$trial" --profile registry --profile monitoring --env-file /dev/null -f docker-compose.yml -f docker-compose.production.yml -f deploy/release-images.example.yml -f "$out/loopback.yml" -f "$run/drift.yml")
   sampler= io= publisher= background= telemetry=
   cleanup() {
     for pid in "$sampler" "$io" "$publisher" "$background" "$telemetry"; do

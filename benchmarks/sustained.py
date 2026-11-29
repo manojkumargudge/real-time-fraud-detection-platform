@@ -58,7 +58,13 @@ async def exercise(args: argparse.Namespace) -> None:
         row = summarise(result, args.duration)
         row["measured_start_unix"] = started + args.warmup
         row["measured_end_unix"] = started + args.warmup + args.duration
-        timed_out = [sample for sample in result.samples if "Timeout" in sample.error]
+        failed = [sample for sample in result.samples if sample.status != 200 or sample.error]
+        timed_out = [
+            sample
+            for sample in failed
+            if sample.status == 0 and sample.error.partition(":")[0].endswith("Timeout")
+        ]
+        row["warmup_errors"] = sum(sample.phase == "warmup" for sample in failed)
         row["timeouts"] = len(timed_out)
         row["timeout_samples"] = [
             {
@@ -72,7 +78,9 @@ async def exercise(args: argparse.Namespace) -> None:
         rows.append(row)
         print(json.dumps(row, sort_keys=True), flush=True)
     args.output.write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
-    if any(row["errors"] or row["timeouts"] or row["duplicates"] for row in rows):
+    if any(
+        row["errors"] or row["warmup_errors"] or row["timeouts"] or row["duplicates"] for row in rows
+    ):
         raise SystemExit("workload failed error, timeout or duplicate acceptance")
 
 

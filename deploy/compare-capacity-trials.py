@@ -14,7 +14,7 @@ def read_level(trial: Path, level: str) -> dict:
     (row,) = json.loads((trial / f"{level}.json").read_text())
     if row["measured_end_unix"] - row["measured_start_unix"] < 600:
         raise ValueError(f"Measurement shorter than 600 seconds: {trial}/{level}")
-    if any(row[key] for key in ("errors", "timeouts", "duplicates")):
+    if row.get("warmup_errors", 0) or any(row[key] for key in ("errors", "timeouts", "duplicates")):
         raise ValueError(f"Errors, timeouts or duplicates in {trial}/{level}")
     if row["throughput_rps"] <= 0 or row["p95_ms"] <= 0:
         raise ValueError(f"Invalid throughput or latency in {trial}/{level}")

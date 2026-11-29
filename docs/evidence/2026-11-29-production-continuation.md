@@ -1,0 +1,161 @@
+# November 29 production continuation
+
+Production remains blocked. The previous restricted run reached bootstrap.
+Its authorization is spent, and its containers, credentials, staging
+files, cleanup timer and shared registry state still require guest receipts.
+
+## Release and package findings
+
+The later `release-1128f` four-trial result reconciled 108,000 Kafka scores
+and passed the sustained comparison for that manifest. The earlier
+`release-2` failed during warmup. Its retained samples show a transient
+Kafka startup flag, clean measured HTTP requests, and no observed restarts.
+They lack the failed request timestamp and exception class. Treat Kafka
+startup as a correlation. The newer rehearsal already records timeout
+class and start time. New runs also reject other warmup errors and keep
+synthetic drift input and reports inside their session evidence directory.
+[Capacity evidence](2026-11-28-release-continuation.md)
+
+The candidate Dockerfile updates CPython to the official 3.11.18 slim
+Trixie base. The upstream release includes TLS trust, archive-filter and
+other security fixes. Confirm the linked libraries and scan results on
+built Linux/amd64 images. The interpreter update does not by itself
+resolve the three Debian package findings.
+[CPython release](https://www.python.org/downloads/release/python-31118/)
+[Official image tags](https://github.com/docker-library/official-images/blob/master/library/python)
+
+| Unresolved High | Trixie status | Fixed Debian package line |
+| --- | --- | --- |
+| CVE-2026-54369 (`libacl1`) | Vulnerable at `2.3.2-2`. Tracker indicates a future stable point-release update. | Forky/Sid `2.4.0-1`. [Debian tracker](https://security-tracker.debian.org/tracker/CVE-2026-54369) |
+| CVE-2025-69720 (`ncurses`) | Vulnerable at `6.5+20250216-2`. | Forky/Sid currently `6.6+20260608-2`. [Debian tracker](https://security-tracker.debian.org/tracker/CVE-2025-69720) |
+| CVE-2026-119379 (`libsqlite3-0`) | Vulnerable at `3.46.1-7+deb13u2`. | Forky/Sid currently `3.54.1-2`. [Debian tracker](https://security-tracker.debian.org/tracker/CVE-2026-119379) |
+
+The last retained signed Trixie/backports probe found no fixes. Bookworm
+also remains vulnerable to all three. Forky/Sid has package fixes and would
+change the release support baseline. Ubuntu 24.04 LTS fixes ncurses but
+still lists SQLite as vulnerable. A maintained minimal glibc image is
+another qualification candidate. Chainguard lists Python 3.11 under
+restricted tags. Alpine would require validating musl support for the
+pinned native dependencies. For any replacement, verify Python, OpenMP,
+XGBoost, PyArrow, Feast, PostgreSQL, and SQLite linkage, the runtime UID and
+tooling, and repeat the full scan, recovery and parity checks. Moving
+MLflow to PostgreSQL would change the MLflow data path while SQLite
+could still be present in the root filesystem.
+[Ubuntu ncurses](https://ubuntu.com/security/CVE-2025-69720)
+[Ubuntu SQLite](https://ubuntu.com/security/CVE-2026-119379)
+[Chainguard Python versions](https://images.chainguard.dev/directory/image/python/versions)
+
+The frozen inventory remains 13 High, zero Critical, with eight
+mitigations carrying residual risk, two nonapplicable in the audited
+scope and three unresolved. Use the new manifest's unfiltered results for
+any future decision. [Frozen dispositions](../release-image-security.md#frozen-capacity-manifest-disposition)
+
+## Read-only cloud checks and outstanding teardown
+
+Compute Engine listed both instances in `us-central1-a` as `TERMINATED`.
+The capacity VM retains `13800 STOP` and its November 28 start timestamp.
+The rehearsal VM retains `28800 STOP` and its November 25 start timestamp.
+Two retained disks were `READY`. Global snapshot listing returned zero
+rows. The beta regional snapshot list for `us-central1` also returned zero
+rows. Global operation history returned successful `DONE` deletions for
+snapshot IDs `9178267495950640475`, `6619120904895388832` and
+`5028714731597650410`. The insert for the second ID reported
+`OPERATION_CANCELED_BY_USER` in the current operation readback, and its
+delete completed without error. Regional storage location and regional
+resource scope are distinct. No cloud mutations were performed.
+
+The most recent offline inspection hit ext4 `needs_recovery` and stopped
+before mounting. Cloud inventory cannot establish guest teardown. Keep the
+capacity VM stopped until an approved offline inspection establishes that
+the guest can boot without launching the original workloads. If journal
+replay is necessary, review the staged procedure and authorize replay on a
+separate disposable copy. Retain the original disk, registry and logs.
+Export a receipt for the three exact Compose project inventories, credential
+and staging paths, cleanup timer and loopback registry. Obtain targeted
+cleanup approval after readback identifies exact resources.
+[Closeout](2026-11-29-portfolio-closeout.md)
+[Forensic result](2026-11-29-portfolio-forensic-result.md)
+
+## GCP acceptance sequence
+
+1. Record the approved project, operator and stop observer, spending cap,
+   eligible credits, window and cleanup deadline. Resolve the retained
+   guest boot gate or obtain approval for a fresh isolated target. Confirm
+   quotas, least-privilege OS Login/IAP and runtime service accounts, no
+   unnecessary metadata permissions, explicit ingress rules and automatic
+   STOP. Stage checksum-verified synthetic fixtures, model and Feast seed,
+   immutable image digests and rollback manifests. Verify all enabled
+   Linux/amd64 images, host packages and full CI. Keep retraining disabled.
+2. Render Compose using digest overrides and the private profile. Verify
+   only loopback Caddy is published, application identities and capabilities
+   match the runbook, and health and metadata isolation pass. Use short-lived
+   scoped secrets and IAP forwarding. Verify certificate trust, hostname,
+   HTTP path allowlist, missing and invalid API key rejection, and dashboard
+   sign-in and logout. Verify permitted analyst access and unauthorized
+   access denial. Probe reachability from an independent external client.
+3. Run the authenticated score and identical replay via `deploy/verify.sh`.
+   Publish a hashed, deterministic Kafka cohort to a fresh project and group.
+   Export per-partition offsets and log ends before and after. Require all
+   commits at log end, zero missing or duplicate IDs and zero DLQ. Reconcile
+   PostgreSQL scores, decisions, model version and alert rows against the
+   independent oracle using exact IDs and digests. Exercise consumer restart
+   and replay against isolated synthetic state.
+4. Verify Feast UID/card feature bytes, values, timestamps and TTL behavior
+   in Redis against the reference path. Confirm AOF policy and zero pending
+   journal after drain. Exercise retry after a partial feature write. Check
+   MLflow champion alias and artifact checksum before and after rollback.
+5. Verify a synthetic alert appears in the authenticated dashboard and check
+   case review persistence and audit trail. Run a healthy and a drifted
+   synthetic window with retraining disabled, confirm the expected monitor
+   signals and report artifacts, and verify the timer. Trigger a controlled
+   synthetic incident and retain both OPENED and CLOSED receipts for the
+   same policy and incident before acknowledging them.
+6. Run `deploy/run-capacity-rehearsal.sh` on the approved host with a matched
+   baseline and exact candidate digests. Keep four fresh trials in
+   main/candidate/candidate/main order, 60-second warmups, 600-second
+   measurements, spread 1/4/8 and hot-card 8, and concurrent Kafka and
+   maintenance workloads. Require zero errors, timeouts and duplicates,
+   exact reconciliation for each 27,000-score Kafka cohort, minimum 95%
+   relative throughput at spread 1/8, maximum 110% relative spread-1 p95,
+   and at most 70% candidate CPU p95, memory peak and disk peak. Retain
+   failed trials and correlate request timestamps, exception types, proxy
+   logs, Kafka lag, pool waits, I/O and restart counters before any retry.
+7. Quiesce ingress and writers and capture the coordinated checkpoint.
+   Restore into fresh volumes and compare Kafka offsets, PostgreSQL/Redis
+   digests, journal and DLQ state, and champion bytes. Induce the documented
+   failure, restore known-good digests and re-run authenticated smoke.
+   Record observed RPO/RTO. Stop on any failed gate. Export redacted,
+   checksummed evidence and verify disposal of authorized temporary resources,
+   credentials and access. Independently read back VM state and STOP settings.
+
+The four capacity repeats alone require 176 minutes at the specified
+timings. Budget a separate window for preflight, reconciliation, recovery
+and teardown. Reuse a result only when its manifest and qualification scope
+match the candidate and the release gate accepts the retained evidence.
+
+## Public HTTPS and DNS design
+
+Keep the initial acceptance private. For later public DNS, use a global
+external HTTPS Application Load Balancer with Certificate Manager DNS
+authorization and a private Compute Engine backend. Use a static frontend
+address and controlled DNS cutover. Route the dashboard via an
+identity-restricted IAP backend service and retain the application's analyst
+authentication. Keep the scoring endpoint private by default. If external
+machine clients are required, use a separate identity-protected backend
+with service-identity authorization and retain the scoped application key
+and rate limits. Validate the signed IAP assertion audience on protected
+backends. Expose a minimal health path to Google probes only. Configure the
+backend firewall for the documented proxy and health-check ranges on the
+gateway port and IAP SSH on its separate approved source range.
+
+Backend instances have no public IP. Kafka, PostgreSQL, Redis, Feast,
+MLflow, monitoring and administrative routes stay on private networks.
+Scope service identities and secret access by role. Use HTTPS to the
+backend with certificate verification where configured, test Streamlit
+WebSockets and trust chains, and validate anonymous denial, wrong identity,
+wrong host, direct-origin denial, authorized scoring and dashboard access
+before production cutover. Roll back by switching the protected backend to
+the known-good version, or restoring prior DNS and removing candidate
+routes. Preserve the identity controls during either rollback. Public
+address, load balancer, cert/DNS and related cloud mutations require fresh
+approval and a costed rollout. [Google Cloud IAP load balancer setup](https://docs.cloud.google.com/iap/docs/load-balancer-howto)

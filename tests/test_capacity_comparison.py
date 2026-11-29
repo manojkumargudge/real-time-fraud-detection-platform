@@ -13,7 +13,12 @@ LEVELS = ("spread-1", "spread-4", "spread-8", "hot-8")
 
 class TestCapacityComparison(unittest.TestCase):
     def run_comparison(
-        self, *, release_rps: float = 95, include_main: bool = True, seconds: int = 600
+        self,
+        *,
+        release_rps: float = 95,
+        include_main: bool = True,
+        seconds: int = 600,
+        warmup_errors: int | None = None,
     ) -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory() as directory:
             session = Path(directory)
@@ -36,6 +41,8 @@ class TestCapacityComparison(unittest.TestCase):
                             "p95_ms": 10,
                             "p99_ms": 15,
                         }
+                        if group == "release" and warmup_errors is not None:
+                            row["warmup_errors"] = warmup_errors
                         (trial / f"{level}.json").write_text(json.dumps([row]))
             return subprocess.run(
                 [sys.executable, str(SCRIPT), str(session)],
@@ -63,3 +70,8 @@ class TestCapacityComparison(unittest.TestCase):
         result = self.run_comparison(seconds=599)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Measurement shorter than 600 seconds:", result.stderr)
+
+    def test_rejects_warmup_errors_even_with_clean_measured_window(self) -> None:
+        result = self.run_comparison(warmup_errors=1)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Errors, timeouts or duplicates", result.stderr)

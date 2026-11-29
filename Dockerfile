@@ -1,6 +1,6 @@
 # Debian 13 includes fixes for SQLite and zlib that Bookworm does not ship.
 # Resolve the built image by digest and scan its full resolved package inventory.
-FROM python:3.11.16-slim-trixie
+FROM python:3.11.18-slim-trixie
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
 WORKDIR /app
